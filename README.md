@@ -155,7 +155,7 @@ This script rescales the ground-truth stem length values using the calculated sc
 python "04 error result calculation.py"
 ```
 
-This script computes the quantitative evaluation metrics
+This script computes the quantitative evaluation metrics.
 
 # Citation
 
