@@ -1,36 +1,175 @@
-# HagPF: Hierarchical-annotation-guided Phenotypic Framework for Stem Instance Segmentation and Length Measurement in plant point clouds
+# HagPF
+
+This repository contains the official dataset and source code for our paper:
+
+
+## HagPF: Hierarchical-annotation-guided Phenotypic Framework for Stem Instance Segmentation and Length Measurement in Plant Point Clouds
+
+
+Dawei Li†, Jingjing Huang†, B. Zhao, and W. Wen*
+† Equal contribution
+
+Published in **Smart Agricultural Technology**, 2026.
+
+[[Paper](https://www.sciencedirect.com/science/article/pii/S277237552600571X)]
 
 ## Introduction
 As a critical structural component that connects almost all other types of plant organs, the stem system not only supports the weight of the total plant, but also serves as a vital channel for nutriment transportation. Accurate phenotypic measurement of stem instances is of practical significance for assessing crop growth dynamics and predicting yield. To address current 3D phenotyping challenges of crops such as the difficulty in separating stem segments from the stem system and the low accuracy in stem length measurement, we propose a Hierarchical-annotation-guided Phenotypic Framework (HagPF) for Stem Instance Segmentation and Length Measurement in plant point clouds. 
 
 ## Key results
-On a 3D dataset comprising four crop species, the proposed framework achieved an Intersection over Union (IoU) of 95.45% for organ semantic segmentation and a Mean Weighted Coverage (mWcov) of 87.87% for instance segmentation (both stem and leaf). Regarding to the stem length measurement, the method obtained an average Root Mean Square Error (RMSE) of 1.044 cm and a relative error of 11.907%, outperforming 7 mainstream methods. We believe that HagPF will shed new light on the field of 3D crop stem phenotyping. 
+Experiments were conducted on a 3D plant point cloud dataset containing four crop species.
+
+The proposed framework achieved:
+
+| Task | Metric | Performance |
+|---|---|---|
+| Semantic segmentation | IoU | 95.45% |
+| Instance segmentation | mWCov | 87.87% |
+| Stem length measurement | RMSE | 1.044 cm |
+| Stem length measurement | Relative error | 11.907% |
+
+
+Compared with seven mainstream stem length measurement approaches, HagPF achieved superior accuracy and robustness for 3D crop stem phenotyping.
 
 ## Dataset
-We invented a novel leaf-stem organ instance annotation strategy to label semantics and instances for both leaf and stem organs from crop point clouds. And the dataset used is available at Zenodo:(file: data.zip) (https://doi.org/10.5281/zenodo.19564655) contains 663 sets of colourless point cloud data for four dicotyledonous crops (104 tobaccos, 310 tomatoes, 168 peppers, and 81 soybean point clouds).
+We invented a novel leaf-stem organ instance annotation strategy to label semantics and instances for both leaf and stem organs from crop point clouds. And the dataset used is available at Zenodo:(file: data.zip) (https://doi.org/10.5281/zenodo.19564655) 
+The dataset  contains **663 colorless 3D plant point clouds** from four dicotyledonous crop species:
+
+
+| Crop species | Number of point clouds |
+|---|---:|
+| Tobacco | 104 |
+| Tomato | 310 |
+| Pepper | 168 |
+| Soybean | 81 |
+
+
+The dataset was annotated using our proposed hierarchical leaf-stem organ instance annotation strategy, which provides semantic and instance labels for both leaf and stem organs.
+
 
 All raw point clouds are represented in the form of txt files. Each txt file represents a 3D plant. Each line of the txt file represents a point in the point cloud. Each txt file contains 5 columns, of which the first three columns show the "xyz" spatial information, the fourth column is the instance label, and the fifth column is the semantic label.
 
+
+## Overall Pipeline
+The complete workflow of HagPF consists of two major stages:
+
+
+- **Stage 1: Organ Instance Segmentation**
+
+
+The first stage performs plant organ semantic and instance segmentation.
+
+In this work, we use **PSegNet**, a deep learning network specifically designed for plant point cloud segmentation.
+
+PSegNet provides semantic segmentation of plant organs and instance segmentation of individual organs.
+
+
+The official code and pre-trained models for PSegNet can be found in the following repository:
+https://github.com/Huang2002200/PlantNet-and-PSegNet/
+
+
+-  **Stage 2: Shape-adaptive Stem Length Measurement**
+
+
+The second stage estimates the length of individual stem segments from segmentation results.
+
+The workflow includes:
+
+1. Extracting stem points according to semantic labels.
+2. Aligning predicted stem instances with ground-truth instances.
+3. Reconstructing stem spatial structures.
+4. Calculating stem lengths using the proposed shape-adaptive measurement algorithm.
+5. Evaluating measurement accuracy.
 ## Quick Start
 
 ### Prerequisites
+This repository focuses on the post-processing and phenotypic measurement stage of HagPF.
 
+The stem length measurement requires the predicted plant organ instance segmentation results generated by PSegNet.
+
+The official implementation of PSegNet can be found at:
+
+https://github.com/Huang2002200/PlantNet-and-PSegNet/
+
+Clone this repository:
 ```bash
-# Clone this repository
 git clone https://github.com/Jinx00/stem-length-measurement.git
 cd stem-length-measurement
 ```
-
-
-## Overall Pipeline
-Our workflow comprises of the stage of 3D organ instance segmentation clouds and the stage of shape-adaptive stem length measurement. 
-
-The core functionality of this repository focuses on stem length measurement, which relies on high-quality stem instance segmentation results in the stage of 3D organ instance segmentation clouds. Here we use the PSegNet, which is a deep learning network specifically designed for plant point clouds, capable of performing both semantic segmentation (distinguishing stems from leaves) and instance segmentation (distinguishing individual leaves). The official code and pre-trained models for PSegNet can be found in the following repository:
-https://github.com/Huang2002200/PlantNet-and-PSegNet/
-
 ## Script Descriptions
 The following scripts are included in this repository, and they should be executed in order.
 
-First, run 00 only retain the stem part based on semantic tags.py. This script keeps only the stem points based on semantic labels and removes leaf points. Then run 01 ins tags are aligned with gt.py to align the predicted stem instance labels with the ground truth labels, ensuring correct error calculation.Next, execute 02 complete processing after replacing the SOM experiment.py, which is the main program for stem length calculation. Because the point cloud data may have undergone scaling changes during preprocessing or network output, you need to first compute the scaling factor: run 03-1 calculate the scaling face.py to calculate the scaling factor of the point cloud data, then run 03-2 scale the true value.py to scale the ground truth length values accordingly. Finally, run 04 error result calculation.py to compute evaluation metrics such as Root Mean Square Error (RMSE) and relative error.
+The scripts should be executed sequentially.
+
+-   **Step 1. Extract Stem Points**
+
+```bash
+python "00 only retain the stem part based on semantic tags.py"
+```
+
+This script extracts stem points according to the semantic labels and removes all leaf points, producing the stem-only point clouds for subsequent processing.
+
+---
+
+-  **Step 2. Align Stem Instance Labels**
+```bash
+python "01 ins tags are aligned with gt.py"
+```
+
+This script aligns the predicted stem instance labels with the corresponding ground-truth instance labels to ensure correct one-to-one correspondence during evaluation.
+
+---
+
+- **Step 3. Stem Length Measurement**
+
+```bash
+python "02 complete processing after replacing the SOM experiment.py"
+```
+
+This is the core implementation of the proposed shape-adaptive stem length measurement algorithm. It reconstructs the spatial structure of each stem segment and estimates its length automatically.
+
+---
+
+-  **Step 4. Calculate the Scaling Factor**
+
+```bash
+python "03-1 calculate the scaling face.py"
+```
+
+Since the point clouds may be normalized during preprocessing or network inference, this script calculates the scaling factor required to recover the original physical dimensions.
+
+---
+
+-   **Step 5. Restore Ground-truth Length**
+```bash
+python "03-2 scale the true value.py"
+```
+
+This script rescales the ground-truth stem length values using the calculated scaling factor.
+
+---
+
+-  **Step 6. Evaluate Measurement Accuracy**
+
+```bash
+python "04 error result calculation.py"
+```
+
+This script computes the quantitative evaluation metrics
+
+# Citation
 
 
+If you find this repository useful, please cite:
+
+
+```bibtex
+@article{li2026hagpf,
+  title={HagPF: Hierarchical-annotation-guided Phenotypic Framework for Stem Instance Segmentation and Length Measurement in plant point clouds},
+  author={Li, Dawei and Huang, Jingjing},
+  journal={Smart Agricultural Technology},
+  pages={102346},
+  year={2026},
+  publisher={Elsevier}
+}
+```
