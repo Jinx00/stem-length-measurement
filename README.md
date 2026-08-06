@@ -7,6 +7,7 @@ This repository contains the official dataset and source code for our paper:
 
 
 Dawei Li†, Jingjing Huang†
+
 † Equal contribution
 
 Published in **Smart Agricultural Technology**, 2026.
