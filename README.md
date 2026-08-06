@@ -6,7 +6,7 @@ This repository contains the official dataset and source code for our paper:
 ## HagPF: Hierarchical-annotation-guided Phenotypic Framework for Stem Instance Segmentation and Length Measurement in Plant Point Clouds
 
 
-Dawei Li†, Jingjing Huang†, B. Zhao, and W. Wen*
+Dawei Li†, Jingjing Huang†
 † Equal contribution
 
 Published in **Smart Agricultural Technology**, 2026.
