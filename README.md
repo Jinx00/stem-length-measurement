@@ -37,6 +37,7 @@ We invented a novel leaf-stem organ instance annotation strategy to label semant
 The dataset  contains **663 colorless 3D plant point clouds** from four dicotyledonous crop species:
 
 
+
 | Crop species | Number of point clouds |
 |---|---:|
 | Tobacco | 104 |
